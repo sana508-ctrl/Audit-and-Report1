@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Audit Reports</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f9f9f9;
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background-color: #fff;
+            margin: 30px auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+
+        td a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        td span {
+            color: #999;
+        }
+
+        .chart-container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+<h1>Audit Reports</h1>
+
+<table>
+    <thead>
+    <tr>
+        <th>Department</th>
+        <th>Status</th>
+        <th>Subscribed</th>
+        <th>Approved</th>
+        <th>Usage</th>
+        <th>Certificate</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="r : ${reports}">
+        <td th:text="${r.department}"></td>
+        <td th:text="${r.status} ?: 'N/A'"></td>
+        <td th:text="${r.subscribed} == true ? 'Yes' : 'No'"></td>
+        <td th:text="${r.approved} == true ? 'Yes' : 'No'"></td>
+        <td th:text="${r.usagePercentage + '%'}"></td>
+        <td>
+            <a th:href="@{${r.certificatePath}}" th:if="${r.subscribed == true and r.certificatePath != null}" target="_blank">Download</a>
+            <span th:if="${r.certificatePath == null or r.subscribed == false}">Not available</span>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<h2>Usage Chart</h2>
+<div class="chart-container">
+    <canvas id="usageChart"></canvas>
+</div>
+
+<script>
+    fetch('/api/chart-data/summary')
+        .then(response => response.json())
+        .then(data => {
+            const labels = Object.keys(data.avgUsage);
+            const usage = Object.values(data.avgUsage);
+
+            const ctx = document.getElementById('usageChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Average Usage % by Department',
+                        data: usage,
+                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                stepSize: 10
+                            }
+                        }
+                    }
+                }
+            });
+        });
+</script>
+
+</body>
+</html>

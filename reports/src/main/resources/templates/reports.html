@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Audit Reports</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 6px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .btn-dashboard {
+            background-color: #27ae60;
+            color: white;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .btn-dashboard:hover {
+            background-color: #219150;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            background-color: white;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.05);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f4f6f8;
+            font-weight: bold;
+        }
+
+        .btn {
+            padding: 6px 12px;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-upload {
+            background-color: #2980b9;
+        }
+
+        .btn-upload:hover {
+            background-color: #2471a3;
+        }
+
+        .btn-view {
+            background-color: #e67e22;
+            margin-left: 5px;
+        }
+
+        .btn-view:hover {
+            background-color: #cf711c;
+        }
+
+        input[type="file"] {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header with Title and Dashboard Button -->
+<header>
+    <h1>Audit Reports</h1>
+    <a th:href="@{/dashboard}" class="btn-dashboard">Go to Dashboard</a>
+</header>
+
+<!-- Report Table -->
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Status</th>
+            <th>Subscribed</th>
+            <th>Approved</th>
+            <th>Usage %</th>
+            <th>Generated Date</th>
+            <th>Certificate</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="report : ${reports}">
+            <td th:text="${report.id}">1</td>
+            <td th:text="${report.name}">Name</td>
+            <td th:text="${report.department}">Department</td>
+            <td th:text="${report.status} ?: 'N/A'">Status</td>
+            <td th:text="${report.subscribed} ? 'Yes' : 'No'">Yes</td>
+            <td th:text="${report.approved} ? 'Yes' : 'No'">No</td>
+            <td th:text="${report.usagePercentage} + '%'">80%</td>
+            <td th:text="${report.generatedDate}">2025-07-29</td>
+            <td>
+                <form th:action="@{/uploadCertificate}" method="post" enctype="multipart/form-data" style="display:inline;">
+                    <input type="hidden" name="reportId" th:value="${report.id}"/>
+                    <input type="file" name="certificateFile" required />
+                    <button type="submit" class="btn btn-upload">Upload</button>
+                </form>
+                <a th:if="${report.certificatePath != null}"
+                   th:href="@{${report.certificatePath}}"
+                   class="btn btn-view" target="_blank">View</a>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
